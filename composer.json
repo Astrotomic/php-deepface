@@ -34,11 +34,11 @@
         "php": "^8.1",
         "ext-json": "*",
         "ext-spl": "*",
-        "symfony/process": "^6.0|^7.0"
+        "symfony/process": "^6.0|^7.0|^8.0"
     },
     "require-dev": {
         "laravel/pint": "^1.13",
-        "pestphp/pest": "^3.7"
+        "pestphp/pest": "^3.8.6"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
