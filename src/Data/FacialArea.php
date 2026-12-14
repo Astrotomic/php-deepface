@@ -11,11 +11,11 @@ class FacialArea implements JsonSerializable
         public readonly int $y,
         public readonly int $w,
         public readonly int $h,
-        public readonly int|array|null $left_eye,
-        public readonly int|array|null $right_eye,
-        public readonly int|array|null $nose,
-        public readonly int|array|null $mouth_left,
-        public readonly int|array|null $mouth_right,
+        public readonly int|array|null $left_eye = null,
+        public readonly int|array|null $right_eye = null,
+        public readonly int|array|null $nose = null,
+        public readonly int|array|null $mouth_left = null,
+        public readonly int|array|null $mouth_right = null,
     ) {}
 
     public function jsonSerialize(): array
