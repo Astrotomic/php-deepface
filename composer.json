@@ -34,7 +34,7 @@
         "php": "^8.4",
         "ext-json": "*",
         "ext-spl": "*",
-        "symfony/process": "^7.4|^8.0"
+        "symfony/process": "^8.2"
     },
     "require-dev": {
         "laravel/pint": "^1.32.3",
