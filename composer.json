@@ -31,14 +31,14 @@
         "issues": "https://github.com/Gummibeer/php-deepface/issues"
     },
     "require": {
-        "php": "^8.1",
+        "php": "^8.4",
         "ext-json": "*",
         "ext-spl": "*",
-        "symfony/process": "^6.0|^7.0|^8.0"
+        "symfony/process": "^7.4|^8.0"
     },
     "require-dev": {
-        "laravel/pint": "^1.13",
-        "pestphp/pest": "^3.8.6|^4.0|^5.4.0"
+        "laravel/pint": "^1.32.3",
+        "pestphp/pest": "^5.4.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
