@@ -30,5 +30,6 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install --upgrade pip
       - run: pip install deepface==0.0.98 tf-keras
+      - run: composer remove --dev --no-update laravel/pint
       - run: composer update --no-interaction --no-scripts --with "symfony/process:${{ matrix.symfony }}"
       - run: vendor/bin/pest
