@@ -7,11 +7,15 @@ use Astrotomic\DeepFace\Enums\Emotion;
 use Astrotomic\DeepFace\Enums\Gender;
 use Astrotomic\DeepFace\Enums\Race;
 use PHPUnit\Framework\Assert;
+use Symfony\Component\Process\Process;
 
 it('version', function (): void {
     $version = $this->deepface()->version();
 
-    Assert::assertSame('0.0.98', $version);
+    $expected = new Process(['python3', '-c', 'from importlib.metadata import version; print(version("deepface"))']);
+    $expected->mustRun();
+
+    Assert::assertSame(trim($expected->getOutput()), $version);
 });
 
 describe('verify', function (): void {
