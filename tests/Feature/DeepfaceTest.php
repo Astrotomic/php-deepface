@@ -16,6 +16,7 @@ it('version', function (): void {
     $expected->mustRun();
 
     Assert::assertSame(trim($expected->getOutput()), $version);
+    Assert::assertTrue(version_compare($version, '0.0.98', '>='));
 });
 
 describe('verify', function (): void {
