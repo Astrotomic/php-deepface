@@ -30,3 +30,5 @@ jobs:
       - run: pip show deepface
       - run: composer update --no-interaction --no-scripts
       - run: vendor/bin/pest
+        env:
+          DEEPFACE_VERSION: ${{ matrix.deepface }}
