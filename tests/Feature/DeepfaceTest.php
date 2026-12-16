@@ -17,6 +17,12 @@ it('version', function (): void {
 
     Assert::assertSame(trim($expected->getOutput()), $version);
     Assert::assertTrue(version_compare($version, '0.0.98', '>='));
+
+    $matrixVersion = getenv('DEEPFACE_VERSION');
+
+    if ($matrixVersion !== false && $matrixVersion !== 'latest') {
+        Assert::assertSame($matrixVersion, $version);
+    }
 });
 
 describe('verify', function (): void {
