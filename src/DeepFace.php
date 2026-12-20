@@ -359,6 +359,39 @@ class DeepFace
         );
     }
 
+    public function register(
+        string|array $img,
+        ?string $img_name = null,
+        FaceRecognitionModel $model_name = FaceRecognitionModel::VGGFACE,
+        Detector $detector_backend = Detector::OPENCV,
+        bool $enforce_detection = true,
+        bool $align = true,
+        bool $l2_normalize = false,
+        int $expand_percentage = 0,
+        Normalization $normalization = Normalization::BASE,
+        bool $anti_spoofing = false,
+        string $database_type = 'postgres',
+        array|string|null $connection_details = null,
+    ): array {
+        return $this->run(
+            filepath: __DIR__.'/../scripts/register.py',
+            data: [
+                'img' => $img,
+                'img_name' => $img_name,
+                'model_name' => $model_name,
+                'detector_backend' => $detector_backend,
+                'enforce_detection' => $enforce_detection,
+                'align' => $align,
+                'l2_normalize' => $l2_normalize,
+                'expand_percentage' => $expand_percentage,
+                'normalization' => $normalization,
+                'anti_spoofing' => $anti_spoofing,
+                'database_type' => $database_type,
+                'connection_details' => $connection_details,
+            ],
+        );
+    }
+
     protected function run(string $filepath, array $data): array|bool|string
     {
         $process = $this->process($filepath);
