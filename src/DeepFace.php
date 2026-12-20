@@ -48,8 +48,7 @@ class DeepFace
     public function buildModel(
         FaceRecognitionModel|FacialAttributeModel|Detector|string $model_name,
         ?string $task = null,
-    ): bool
-    {
+    ): bool {
         return $this->run(
             filepath: __DIR__.'/../scripts/build_model.py',
             data: [
