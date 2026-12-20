@@ -19,7 +19,7 @@ it('version', function (): void {
     $expected->mustRun();
 
     Assert::assertSame(trim($expected->getOutput()), $version);
-    Assert::assertTrue(version_compare($version, '0.0.102', '>='));
+    Assert::assertTrue(version_compare($version, '0.0.105', '>='));
 
     $matrixVersion = getenv('DEEPFACE_VERSION');
 
@@ -144,6 +144,50 @@ describe('extractFaces', function (): void {
         Assert::assertSame(218, $result->facial_area->y);
         Assert::assertSame(768, $result->facial_area->w);
         Assert::assertSame(768, $result->facial_area->h);
+    });
+
+    it('accepts image paths containing quotes and Unicode', function (): void {
+        $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'deepface-'.bin2hex(random_bytes(8));
+        mkdir($directory);
+        $image = $directory.DIRECTORY_SEPARATOR."face 'quoted' ä.jpg";
+
+        try {
+            copy($this->image('img1.jpg'), $image);
+            $result = $this->deepface()->extractFaces($image)[0];
+
+            Assert::assertSame(realpath($image), $result->img_path);
+            Assert::assertStringStartsWith('data:image/png;base64,', $result->face);
+        } finally {
+            if (is_file($image)) {
+                unlink($image);
+            }
+
+            rmdir($directory);
+        }
+    });
+
+    it('accepts double quotes and literal backslashes in Unix image paths', function (): void {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('These filename characters are not supported on Windows.');
+        }
+
+        $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'deepface-'.bin2hex(random_bytes(8));
+        mkdir($directory);
+        $image = $directory.DIRECTORY_SEPARATOR.'face "quoted" \\ literal.jpg';
+
+        try {
+            copy($this->image('img1.jpg'), $image);
+            $result = $this->deepface()->extractFaces($image)[0];
+
+            Assert::assertSame(realpath($image), $result->img_path);
+            Assert::assertStringStartsWith('data:image/png;base64,', $result->face);
+        } finally {
+            if (is_file($image)) {
+                unlink($image);
+            }
+
+            rmdir($directory);
+        }
     });
 
     it('returns anti-spoofing results when enabled', function (): void {

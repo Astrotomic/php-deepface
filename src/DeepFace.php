@@ -19,7 +19,6 @@ use Astrotomic\DeepFace\Enums\Gender;
 use Astrotomic\DeepFace\Enums\Normalization;
 use Astrotomic\DeepFace\Enums\Race;
 use Astrotomic\DeepFace\Exceptions\DeepFaceException;
-use BackedEnum;
 use BadMethodCallException;
 use InvalidArgumentException;
 use SplFileInfo;
@@ -51,7 +50,7 @@ class DeepFace
         return $this->run(
             filepath: __DIR__.'/../scripts/build_model.py',
             data: [
-                '{{model_name}}' => $model_name->value,
+                'model_name' => $model_name->value,
             ],
         );
     }
@@ -83,18 +82,18 @@ class DeepFace
         $output = $this->run(
             filepath: __DIR__.'/../scripts/verify.py',
             data: [
-                '{{img1_path}}' => str_replace('\\', '/', $img1->getRealPath()),
-                '{{img2_path}}' => str_replace('\\', '/', $img2->getRealPath()),
-                '{{enforce_detection}}' => $enforce_detection,
-                '{{anti_spoofing}}' => $anti_spoofing,
-                '{{align}}' => $align,
-                '{{model_name}}' => $model_name,
-                '{{detector_backend}}' => $detector_backend,
-                '{{distance_metric}}' => $distance_metric,
-                '{{normalization}}' => $normalization,
-                '{{expand_percentage}}' => $expand_percentage,
-                '{{silent}}' => $silent,
-                '{{threshold}}' => $threshold,
+                'img1_path' => $img1->getRealPath(),
+                'img2_path' => $img2->getRealPath(),
+                'enforce_detection' => $enforce_detection,
+                'anti_spoofing' => $anti_spoofing,
+                'align' => $align,
+                'model_name' => $model_name,
+                'detector_backend' => $detector_backend,
+                'distance_metric' => $distance_metric,
+                'normalization' => $normalization,
+                'expand_percentage' => $expand_percentage,
+                'silent' => $silent,
+                'threshold' => $threshold,
             ],
         );
 
@@ -145,14 +144,14 @@ class DeepFace
         $output = $this->run(
             filepath: __DIR__.'/../scripts/analyze.py',
             data: [
-                '{{img_path}}' => str_replace('\\', '/', $img->getRealPath()),
-                '{{actions}}' => '['.implode(',', array_map(fn (AnalyzeAction $action) => "'{$action->value}'", $actions)).']',
-                '{{enforce_detection}}' => $enforce_detection,
-                '{{anti_spoofing}}' => $anti_spoofing,
-                '{{detector_backend}}' => $detector_backend,
-                '{{align}}' => $align,
-                '{{silent}}' => $silent,
-                '{{expand_percentage}}' => $expand_percentage,
+                'img_path' => $img->getRealPath(),
+                'actions' => array_values($actions),
+                'enforce_detection' => $enforce_detection,
+                'anti_spoofing' => $anti_spoofing,
+                'detector_backend' => $detector_backend,
+                'align' => $align,
+                'silent' => $silent,
+                'expand_percentage' => $expand_percentage,
             ],
         );
 
@@ -197,15 +196,15 @@ class DeepFace
         $output = $this->run(
             filepath: __DIR__.'/../scripts/extract_faces.py',
             data: [
-                '{{img_path}}' => str_replace('\\', '/', $img->getRealPath()),
-                '{{enforce_detection}}' => $enforce_detection,
-                '{{anti_spoofing}}' => $anti_spoofing,
-                '{{detector_backend}}' => $detector_backend,
-                '{{align}}' => $align,
-                '{{grayscale}}' => $grayscale,
-                '{{expand_percentage}}' => $expand_percentage,
-                '{{color_face}}' => $color_face,
-                '{{normalize_face}}' => $normalize_face,
+                'img_path' => $img->getRealPath(),
+                'enforce_detection' => $enforce_detection,
+                'anti_spoofing' => $anti_spoofing,
+                'detector_backend' => $detector_backend,
+                'align' => $align,
+                'grayscale' => $grayscale,
+                'expand_percentage' => $expand_percentage,
+                'color_face' => $color_face,
+                'normalize_face' => $normalize_face,
             ],
         );
 
@@ -258,22 +257,22 @@ class DeepFace
         $output = $this->run(
             filepath: __DIR__.'/../scripts/find.py',
             data: [
-                '{{img_path}}' => str_replace('\\', '/', $img->getRealPath()),
-                '{{db_path}}' => $db->getRealPath(),
-                '{{model_name}}' => $model_name,
-                '{{distance_metric}}' => $distance_metric,
-                '{{enforce_detection}}' => $enforce_detection,
-                '{{anti_spoofing}}' => $anti_spoofing,
-                '{{detector_backend}}' => $detector_backend,
-                '{{align}}' => $align,
-                '{{normalization}}' => $normalization,
-                '{{silent}}' => $silent,
-                '{{expand_percentage}}' => $expand_percentage,
-                '{{threshold}}' => $threshold,
-                '{{refresh_database}}' => $refresh_database,
-                '{{similarity_search}}' => $similarity_search,
-                '{{k}}' => $k,
-                '{{datastore_format}}' => $datastore_format,
+                'img_path' => $img->getRealPath(),
+                'db_path' => $db->getRealPath(),
+                'model_name' => $model_name,
+                'distance_metric' => $distance_metric,
+                'enforce_detection' => $enforce_detection,
+                'anti_spoofing' => $anti_spoofing,
+                'detector_backend' => $detector_backend,
+                'align' => $align,
+                'normalization' => $normalization,
+                'silent' => $silent,
+                'expand_percentage' => $expand_percentage,
+                'threshold' => $threshold,
+                'refresh_database' => $refresh_database,
+                'similarity_search' => $similarity_search,
+                'k' => $k,
+                'datastore_format' => $datastore_format,
             ],
         );
 
@@ -331,18 +330,18 @@ class DeepFace
         $output = $this->run(
             filepath: __DIR__.'/../scripts/represent.py',
             data: [
-                '{{img_path}}' => str_replace('\\', '/', $img->getRealPath()),
-                '{{model_name}}' => $model_name,
-                '{{enforce_detection}}' => $enforce_detection,
-                '{{anti_spoofing}}' => $anti_spoofing,
-                '{{detector_backend}}' => $detector_backend,
-                '{{align}}' => $align,
-                '{{normalization}}' => $normalization,
-                '{{expand_percentage}}' => $expand_percentage,
-                '{{max_faces}}' => $max_faces,
-                '{{l2_normalize}}' => $l2_normalize,
-                '{{minmax_normalize}}' => $minmax_normalize,
-                '{{return_face}}' => $return_face,
+                'img_path' => $img->getRealPath(),
+                'model_name' => $model_name,
+                'enforce_detection' => $enforce_detection,
+                'anti_spoofing' => $anti_spoofing,
+                'detector_backend' => $detector_backend,
+                'align' => $align,
+                'normalization' => $normalization,
+                'expand_percentage' => $expand_percentage,
+                'max_faces' => $max_faces,
+                'l2_normalize' => $l2_normalize,
+                'minmax_normalize' => $minmax_normalize,
+                'return_face' => $return_face,
             ],
         );
 
@@ -362,16 +361,12 @@ class DeepFace
 
     protected function run(string $filepath, array $data): array|bool|string
     {
-        $script = $this->script($filepath, $data);
-        $process = $this->process($script);
+        $process = $this->process($filepath);
+        $process->setInput(json_encode((object) $data, JSON_THROW_ON_ERROR));
 
-        try {
-            $output = $process
-                ->mustRun()
-                ->getOutput();
-        } finally {
-            unlink($script);
-        }
+        $output = $process
+            ->mustRun()
+            ->getOutput();
 
         $errorOutput = $process->getErrorOutput();
 
@@ -403,40 +398,15 @@ class DeepFace
         return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
     }
 
-    protected function process(string $script): Process
+    protected function process(string $filepath): Process
     {
         $process = new Process([
             $this->python,
-            $script,
+            $filepath,
         ]);
 
         return $process
             ->setTimeout(null)
             ->setIdleTimeout(60 * 5);
-    }
-
-    protected function script(string $filepath, $data): string
-    {
-        $data = array_map(fn (mixed $value): string => match (true) {
-            $value instanceof BackedEnum => $value->value,
-            is_bool($value) => $value ? 'True' : 'False',
-            is_null($value) => 'None',
-            default => (string) $value,
-        }, $data);
-
-        $template = file_get_contents($filepath);
-
-        if (str_contains($template, '{{png_data_uri}}')) {
-            $data['{{png_data_uri}}'] = file_get_contents(__DIR__.'/../scripts/snippets/png_data_uri.py');
-        }
-
-        $script = trim(strtr($template, $data));
-
-        $py = tempnam(sys_get_temp_dir(), 'deepface');
-
-        file_put_contents($py, $script);
-        chmod($py, 0666);
-
-        return $py;
     }
 }

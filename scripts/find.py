@@ -1,28 +1,11 @@
-import sys;
-import json;
-import math;
-from deepface import DeepFace;
+import sys
+import json
+import math
+from deepface import DeepFace
 
 try:
-    result = DeepFace.find(
-        img_path = "{{img_path}}",
-        db_path = "{{db_path}}",
-        model_name = "{{model_name}}",
-        distance_metric = "{{distance_metric}}",
-        enforce_detection = {{enforce_detection}},
-        detector_backend = "{{detector_backend}}",
-        align = {{align}},
-        expand_percentage = {{expand_percentage}},
-        threshold = {{threshold}},
-        normalization = "{{normalization}}",
-        silent = {{silent}},
-        refresh_database = {{refresh_database}},
-        anti_spoofing = {{anti_spoofing}},
-        similarity_search = {{similarity_search}},
-        k = {{k}},
-        datastore_format = "{{datastore_format}}",
-        return_type = "dict",
-    );
+    arguments = json.load(sys.stdin)
+    result = DeepFace.find(**arguments, return_type="dict")
 
     matches = []
     for group in result:
