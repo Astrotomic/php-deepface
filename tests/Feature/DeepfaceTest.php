@@ -34,6 +34,9 @@ describe('verify', function (): void {
         $result = $this->deepface()->verify($img1, $img2);
 
         Assert::assertTrue($result->verified);
+        Assert::assertIsFloat($result->confidence);
+        Assert::assertSame($result->confidence, $result->jsonSerialize()['confidence']);
+        Assert::assertSame($result->threshold, $result->jsonSerialize()['threshold']);
         Assert::assertSame($img1, $result->img1_path);
         Assert::assertSame(339, $result->img1_facial_area->x);
         Assert::assertSame(218, $result->img1_facial_area->y);
@@ -87,6 +90,8 @@ describe('verify', function (): void {
 
         Assert::assertEqualsWithDelta($lowerThreshold, $rejected->threshold, 1e-12);
         Assert::assertEqualsWithDelta($upperThreshold, $accepted->threshold, 1e-12);
+        Assert::assertSame($rejected->threshold, $rejected->jsonSerialize()['threshold']);
+        Assert::assertSame($accepted->threshold, $accepted->jsonSerialize()['threshold']);
         Assert::assertGreaterThan($rejected->threshold, $rejected->distance);
         Assert::assertLessThan($accepted->threshold, $accepted->distance);
         Assert::assertFalse($rejected->verified);
