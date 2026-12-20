@@ -113,6 +113,10 @@ describe('analyze', function (): void {
         Assert::assertSame(Emotion::HAPPY, $result->dominant_emotion);
         Assert::assertSame(Gender::WOMAN, $result->dominant_gender);
         Assert::assertSame(Race::LATINO_HISPANIC, $result->dominant_race);
+        Assert::assertIsFloat($result->face_confidence);
+        Assert::assertGreaterThanOrEqual(0.0, $result->face_confidence);
+        Assert::assertLessThanOrEqual(1.0, $result->face_confidence);
+        Assert::assertSame($result->face_confidence, $result->jsonSerialize()['face_confidence']);
     });
 });
 
