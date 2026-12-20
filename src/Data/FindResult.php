@@ -17,6 +17,10 @@ class FindResult implements JsonSerializable
         public readonly Detector $detector_backend,
         public readonly DistanceMetric $distance_metric,
         public readonly float $distance,
+        public readonly ?FacialArea $target_facial_area = null,
+        public readonly ?float $threshold = null,
+        public readonly ?float $confidence = null,
+        public readonly ?string $hash = null,
     ) {}
 
     public function jsonSerialize(): array
@@ -29,6 +33,10 @@ class FindResult implements JsonSerializable
             'detector_backend' => $this->detector_backend->value,
             'distance_metric' => $this->distance_metric->value,
             'distance' => $this->distance,
+            'target_facial_area' => $this->target_facial_area?->jsonSerialize(),
+            'threshold' => $this->threshold,
+            'confidence' => $this->confidence,
+            'hash' => $this->hash,
         ];
     }
 }
