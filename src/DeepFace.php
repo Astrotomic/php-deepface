@@ -301,6 +301,9 @@ class DeepFace
         Normalization $normalization = Normalization::BASE,
         bool $anti_spoofing = false,
         ?int $max_faces = null,
+        bool $l2_normalize = false,
+        bool $minmax_normalize = false,
+        bool $return_face = false,
     ): array {
         $img = new SplFileInfo($img_path);
 
@@ -320,6 +323,9 @@ class DeepFace
                 '{{normalization}}' => $normalization,
                 '{{expand_percentage}}' => $expand_percentage,
                 '{{max_faces}}' => $max_faces,
+                '{{l2_normalize}}' => $l2_normalize,
+                '{{minmax_normalize}}' => $minmax_normalize,
+                '{{return_face}}' => $return_face,
             ],
         );
 
@@ -330,6 +336,8 @@ class DeepFace
                 facial_area: new FacialArea(...$result['facial_area']),
                 model: $model_name,
                 detector_backend: $detector_backend,
+                face_confidence: $result['face_confidence'] ?? null,
+                face: $result['face'] ?? null,
             ),
             $output
         );
@@ -400,6 +408,10 @@ class DeepFace
         }, $data);
 
         $template = file_get_contents($filepath);
+
+        if (str_contains($template, '{{png_data_uri}}')) {
+            $data['{{png_data_uri}}'] = file_get_contents(__DIR__.'/../scripts/snippets/png_data_uri.py');
+        }
 
         $script = trim(strtr($template, $data));
 
