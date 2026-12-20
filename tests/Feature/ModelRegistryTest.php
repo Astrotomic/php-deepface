@@ -23,7 +23,7 @@ it('exposes the upstream model and detector identifiers', function (): void {
     );
 
     Assert::assertEqualsCanonicalizing(
-        [...$models['face_detector'], 'skip', 'yolov8'],
+        [...$models['face_detector'], 'skip'],
         array_column(Detector::cases(), 'value'),
     );
 });
