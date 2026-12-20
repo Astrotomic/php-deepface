@@ -29,7 +29,9 @@ jobs:
           cache: 'pip'
           cache-dependency-path: '.github/requirements/${{ matrix.deepface }}.txt'
       - run: python -m pip install --upgrade pip
-      - run: pip install --upgrade -r ".github/requirements/${{ matrix.deepface }}.txt"
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.13.0"
+        if: matrix.deepface == '0.0.102'
+      - run: pip install -r ".github/requirements/${{ matrix.deepface }}.txt"
       - run: pip show deepface
       - run: composer update --no-interaction --no-scripts
       - run: vendor/bin/pest
