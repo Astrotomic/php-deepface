@@ -284,6 +284,15 @@ class DeepFace
                 detector_backend: $detector_backend,
                 distance_metric: $distance_metric,
                 distance: $result['distance'],
+                target_facial_area: new FacialArea(
+                    x: $result['target_x'],
+                    y: $result['target_y'],
+                    w: $result['target_w'],
+                    h: $result['target_h'],
+                ),
+                threshold: $result['threshold'],
+                confidence: $result['confidence'],
+                hash: $result['hash'],
             ),
             $output
         );
