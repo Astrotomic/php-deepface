@@ -7,6 +7,7 @@ use Astrotomic\DeepFace\Data\RepresentResult;
 use Astrotomic\DeepFace\Enums\ColorFace;
 use Astrotomic\DeepFace\Enums\Emotion;
 use Astrotomic\DeepFace\Enums\Gender;
+use Astrotomic\DeepFace\Enums\Normalization;
 use Astrotomic\DeepFace\Enums\Race;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Process;
@@ -230,5 +231,41 @@ describe('represent', function (): void {
         Assert::assertSame(768, $result->facial_area->w);
         Assert::assertSame(768, $result->facial_area->h);
         Assert::assertCount(4096, $result->embedding);
+        Assert::assertIsFloat($result->face_confidence);
+        Assert::assertNull($result->face);
+        Assert::assertSame($result->face_confidence, $result->jsonSerialize()['face_confidence']);
+        Assert::assertNull($result->jsonSerialize()['face']);
+    });
+
+    it('returns a model-sized PNG data URI', function (Normalization $normalization): void {
+        $result = $this->deepface()->represent(
+            $this->image('img1.jpg'),
+            normalization: $normalization,
+            return_face: true,
+        )[0];
+
+        $prefix = 'data:image/png;base64,';
+        Assert::assertStringStartsWith($prefix, $result->face);
+        $binary = base64_decode(substr($result->face, strlen($prefix)), strict: true);
+        Assert::assertIsString($binary);
+        $info = getimagesizefromstring($binary);
+        Assert::assertIsArray($info);
+        Assert::assertSame(224, $info[0]);
+        Assert::assertSame(224, $info[1]);
+        Assert::assertSame(IMAGETYPE_PNG, $info[2]);
+        Assert::assertSame($result->face, $result->jsonSerialize()['face']);
+    })->with(Normalization::cases());
+
+    it('normalizes embeddings', function (): void {
+        $img = $this->image('img1.jpg');
+        $l2 = $this->deepface()->represent($img, l2_normalize: true)[0];
+        $minmax = $this->deepface()->represent($img, minmax_normalize: true)[0];
+
+        Assert::assertEqualsWithDelta(1.0, sqrt(array_sum(array_map(
+            fn (float $value): float => $value ** 2,
+            $l2->embedding,
+        ))), 1e-6);
+        Assert::assertGreaterThanOrEqual(0.0, min($minmax->embedding));
+        Assert::assertLessThanOrEqual(1.0, max($minmax->embedding));
     });
 });
