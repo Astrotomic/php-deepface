@@ -12,6 +12,7 @@ class ExtractFaceResult implements JsonSerializable
         public readonly FacialArea $facial_area,
         public readonly float $confidence,
         public readonly Detector $detector_backend,
+        public readonly string $face = '',
     ) {}
 
     public function jsonSerialize(): array
@@ -20,6 +21,7 @@ class ExtractFaceResult implements JsonSerializable
             'img_path' => $this->img_path,
             'facial_area' => $this->facial_area->jsonSerialize(),
             'confidence' => $this->confidence,
+            'face' => $this->face,
             'detector_backend' => $this->detector_backend->value,
         ];
     }
