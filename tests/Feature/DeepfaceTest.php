@@ -2,6 +2,7 @@
 
 use Astrotomic\DeepFace\Data\AnalyzeResult;
 use Astrotomic\DeepFace\Data\ExtractFaceResult;
+use Astrotomic\DeepFace\Data\FindResult;
 use Astrotomic\DeepFace\Data\RepresentResult;
 use Astrotomic\DeepFace\Enums\Emotion;
 use Astrotomic\DeepFace\Enums\Gender;
@@ -129,6 +130,56 @@ describe('extractFaces', function (): void {
         Assert::assertSame(768, $result->facial_area->w);
         Assert::assertSame(768, $result->facial_area->h);
     });
+});
+
+describe('find', function (): void {
+    it('returns matches for every source face', function (bool $batched): void {
+        $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'deepface-'.bin2hex(random_bytes(8));
+        mkdir($directory);
+        $gallery = $directory.DIRECTORY_SEPARATOR.'gallery';
+        mkdir($gallery);
+        $source = $directory.DIRECTORY_SEPARATOR.'source.jpg';
+        $identity = $gallery.DIRECTORY_SEPARATOR.'identity.jpg';
+
+        try {
+            copy($this->image('img1.jpg'), $identity);
+            $process = new Process(['python3', '-c', <<<'PYTHON'
+import cv2
+import numpy as np
+import sys
+
+image = cv2.imread(sys.argv[1])
+image = cv2.resize(image, None, fx=0.5, fy=0.5)
+assert cv2.imwrite(sys.argv[2], np.concatenate([image, image], axis=1))
+PYTHON, $identity, $source]);
+            $process->mustRun();
+
+            $matches = $this->deepface()->find($source, $gallery, align: false, threshold: 1.0, batched: $batched);
+
+            Assert::assertCount(2, $matches);
+            Assert::assertContainsOnlyInstancesOf(FindResult::class, $matches);
+            Assert::assertNotSame($matches[0]->source_facial_area->x, $matches[1]->source_facial_area->x);
+
+            foreach ($matches as $match) {
+                Assert::assertSame($source, $match->source_img_path);
+                Assert::assertSame($identity, $match->identity_img_path);
+                Assert::assertLessThanOrEqual(1.0, $match->distance);
+            }
+
+            Assert::assertSame([], $this->deepface()->find($source, $gallery, align: false, threshold: -1.0, batched: $batched));
+        } finally {
+            foreach (glob($gallery.DIRECTORY_SEPARATOR.'*') as $file) {
+                unlink($file);
+            }
+
+            rmdir($gallery);
+            if (is_file($source)) {
+                unlink($source);
+            }
+
+            rmdir($directory);
+        }
+    })->with([false, true]);
 });
 
 describe('represent', function (): void {
