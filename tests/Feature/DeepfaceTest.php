@@ -196,6 +196,24 @@ PYTHON, $identity, $source]);
                 Assert::assertSame($source, $match->source_img_path);
                 Assert::assertSame($identity, $match->identity_img_path);
                 Assert::assertLessThanOrEqual(1.0, $match->distance);
+                Assert::assertNotNull($match->target_facial_area);
+                Assert::assertGreaterThan(0, $match->target_facial_area->w);
+                Assert::assertGreaterThan(0, $match->target_facial_area->h);
+                Assert::assertSame(1.0, $match->threshold);
+                Assert::assertNotNull($match->hash);
+                Assert::assertNotSame('', $match->hash);
+
+                if ($batched && version_compare($this->deepface()->version(), '0.0.98', '==')) {
+                    Assert::assertNull($match->confidence);
+                } else {
+                    Assert::assertIsFloat($match->confidence);
+                }
+
+                $serialized = $match->jsonSerialize();
+                Assert::assertSame($match->target_facial_area->jsonSerialize(), $serialized['target_facial_area']);
+                Assert::assertSame($match->threshold, $serialized['threshold']);
+                Assert::assertSame($match->confidence, $serialized['confidence']);
+                Assert::assertSame($match->hash, $serialized['hash']);
             }
 
             Assert::assertSame([], $this->deepface()->find($source, $gallery, align: false, threshold: -1.0, batched: $batched));
