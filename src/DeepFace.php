@@ -67,7 +67,7 @@ class DeepFace
         int $expand_percentage = 0,
         Normalization $normalization = Normalization::BASE,
         bool $silent = false,
-        ?int $threshold = null,
+        ?float $threshold = null,
         bool $anti_spoofing = false,
     ): VerifyResult {
         $img1 = new SplFileInfo($img1_path);
