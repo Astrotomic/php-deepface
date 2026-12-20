@@ -1,4 +1,3 @@
 deepface==0.0.102
 tf-keras
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.16.0+cpu
+torch>=2.13.0
