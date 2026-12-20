@@ -26,6 +26,7 @@ class AnalyzeResult implements JsonSerializable
         public readonly ?Gender $dominant_gender,
         public readonly ?array $race,
         public readonly ?Race $dominant_race,
+        public readonly ?float $face_confidence = null,
     ) {}
 
     public function jsonSerialize(): array
@@ -34,6 +35,7 @@ class AnalyzeResult implements JsonSerializable
             'img_path' => $this->img_path,
             'detector_backend' => $this->detector_backend->value,
             'region' => $this->facial_area->jsonSerialize(),
+            'face_confidence' => $this->face_confidence,
             'emotion' => $this->emotion,
             'dominant_emotion' => $this->dominant_emotion?->value,
             'age' => $this->age,
