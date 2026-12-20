@@ -359,6 +359,45 @@ class DeepFace
         );
     }
 
+    public function search(
+        string|array $img,
+        FaceRecognitionModel $model_name = FaceRecognitionModel::VGGFACE,
+        Detector $detector_backend = Detector::OPENCV,
+        DistanceMetric $distance_metric = DistanceMetric::COSINE,
+        bool $enforce_detection = true,
+        bool $align = true,
+        bool $l2_normalize = false,
+        int $expand_percentage = 0,
+        Normalization $normalization = Normalization::BASE,
+        bool $anti_spoofing = false,
+        bool $similarity_search = false,
+        ?int $k = null,
+        string $database_type = 'postgres',
+        array|string|null $connection_details = null,
+        string $search_method = 'exact',
+    ): array {
+        return $this->run(
+            filepath: __DIR__.'/../scripts/search.py',
+            data: [
+                'img' => $img,
+                'model_name' => $model_name,
+                'detector_backend' => $detector_backend,
+                'distance_metric' => $distance_metric,
+                'enforce_detection' => $enforce_detection,
+                'align' => $align,
+                'l2_normalize' => $l2_normalize,
+                'expand_percentage' => $expand_percentage,
+                'normalization' => $normalization,
+                'anti_spoofing' => $anti_spoofing,
+                'similarity_search' => $similarity_search,
+                'k' => $k,
+                'database_type' => $database_type,
+                'connection_details' => $connection_details,
+                'search_method' => $search_method,
+            ],
+        );
+    }
+
     protected function run(string $filepath, array $data): array|bool|string
     {
         $process = $this->process($filepath);
