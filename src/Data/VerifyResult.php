@@ -21,6 +21,7 @@ class VerifyResult implements JsonSerializable
         public readonly string $img2_path,
         public readonly FacialArea $img2_facial_area,
         public readonly float $time,
+        public readonly ?float $confidence = null,
     ) {}
 
     public function jsonSerialize(): array
@@ -28,6 +29,8 @@ class VerifyResult implements JsonSerializable
         return [
             'verified' => $this->verified,
             'distance' => $this->distance,
+            'threshold' => $this->threshold,
+            'confidence' => $this->confidence,
             'model' => $this->model->value,
             'detector_backend' => $this->detector_backend->value,
             'distance_metric' => $this->distance_metric->value,
