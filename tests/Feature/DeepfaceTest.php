@@ -136,10 +136,28 @@ describe('extractFaces', function (): void {
         $result = $results[0];
 
         Assert::assertSame($img, $result->img_path);
+        Assert::assertNull($result->is_real);
+        Assert::assertNull($result->antispoof_score);
+        Assert::assertNull($result->jsonSerialize()['is_real']);
+        Assert::assertNull($result->jsonSerialize()['antispoof_score']);
         Assert::assertSame(339, $result->facial_area->x);
         Assert::assertSame(218, $result->facial_area->y);
         Assert::assertSame(768, $result->facial_area->w);
         Assert::assertSame(768, $result->facial_area->h);
+    });
+
+    it('returns anti-spoofing results when enabled', function (): void {
+        $results = $this->deepface()->extractFaces($this->image('img1.jpg'), anti_spoofing: true);
+
+        Assert::assertCount(1, $results);
+        $result = $results[0];
+
+        Assert::assertIsBool($result->is_real);
+        Assert::assertIsFloat($result->antispoof_score);
+        Assert::assertGreaterThanOrEqual(0.0, $result->antispoof_score);
+        Assert::assertLessThanOrEqual(1.0, $result->antispoof_score);
+        Assert::assertSame($result->is_real, $result->jsonSerialize()['is_real']);
+        Assert::assertSame($result->antispoof_score, $result->jsonSerialize()['antispoof_score']);
     });
 
     it('returns a lossless PNG data URI', function (ColorFace $color, bool $normalize, bool $grayscale): void {
