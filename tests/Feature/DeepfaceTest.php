@@ -68,6 +68,28 @@ describe('verify', function (): void {
             Assert::assertSame(min($imageHeight - $expectedY, $before->h + $extraHeight), $after->h);
         }
     });
+
+    it('respects fractional verification thresholds', function (): void {
+        $img1 = $this->image('img1.jpg');
+        $img2 = $this->image('img2.jpg');
+        $baseline = $this->deepface()->verify($img1, $img2, threshold: null);
+
+        Assert::assertGreaterThan(0.0, $baseline->distance);
+        Assert::assertLessThan(1.0, $baseline->distance);
+        Assert::assertSame($baseline->distance <= $baseline->threshold, $baseline->verified);
+
+        $lowerThreshold = $baseline->distance / 2;
+        $upperThreshold = ($baseline->distance + 1.0) / 2;
+        $rejected = $this->deepface()->verify($img1, $img2, threshold: $lowerThreshold);
+        $accepted = $this->deepface()->verify($img1, $img2, threshold: $upperThreshold);
+
+        Assert::assertEqualsWithDelta($lowerThreshold, $rejected->threshold, 1e-12);
+        Assert::assertEqualsWithDelta($upperThreshold, $accepted->threshold, 1e-12);
+        Assert::assertGreaterThan($rejected->threshold, $rejected->distance);
+        Assert::assertLessThan($accepted->threshold, $accepted->distance);
+        Assert::assertFalse($rejected->verified);
+        Assert::assertTrue($accepted->verified);
+    });
 });
 
 describe('analyze', function (): void {
