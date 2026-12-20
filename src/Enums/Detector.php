@@ -10,7 +10,6 @@ enum Detector: string
     case MTCNN = 'mtcnn';
     case RETINAFACE = 'retinaface';
     case MEDIAPIPE = 'mediapipe';
-    case YOLOV8 = 'yolov8';
     case YUNET = 'yunet';
     case SKIP = 'skip';
     case FASTMTCNN = 'fastmtcnn';
