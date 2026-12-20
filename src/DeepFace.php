@@ -45,12 +45,20 @@ class DeepFace
         );
     }
 
-    public function buildModel(FaceRecognitionModel|FacialAttributeModel $model_name): bool
+    public function buildModel(
+        FaceRecognitionModel|FacialAttributeModel|Detector|string $model_name,
+        ?string $task = null,
+    ): bool
     {
         return $this->run(
             filepath: __DIR__.'/../scripts/build_model.py',
             data: [
-                'model_name' => $model_name->value,
+                'model_name' => $model_name,
+                'task' => $task ?? match (true) {
+                    $model_name instanceof FacialAttributeModel => 'facial_attribute',
+                    $model_name instanceof Detector => 'face_detector',
+                    default => 'facial_recognition',
+                },
             ],
         );
     }
