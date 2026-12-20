@@ -43,6 +43,31 @@ describe('verify', function (): void {
         Assert::assertSame(491, $result->img2_facial_area->w);
         Assert::assertSame(491, $result->img2_facial_area->h);
     });
+
+    it('expands both facial areas by the requested percentage', function (): void {
+        $img1 = $this->image('img1.jpg');
+        $img2 = $this->image('img2.jpg');
+        $baseline = $this->deepface()->verify($img1, $img2, align: false, expand_percentage: 0);
+        $expanded = $this->deepface()->verify($img1, $img2, align: false, expand_percentage: 20);
+
+        foreach ([
+            [$img1, $baseline->img1_facial_area, $expanded->img1_facial_area],
+            [$img2, $baseline->img2_facial_area, $expanded->img2_facial_area],
+        ] as [$image, $before, $after]) {
+            [$imageWidth, $imageHeight] = getimagesize($image);
+            $extraWidth = (int) ($before->w * 20 / 100);
+            $extraHeight = (int) ($before->h * 20 / 100);
+            $expectedX = max(0, $before->x - intdiv($extraWidth, 2));
+            $expectedY = max(0, $before->y - intdiv($extraHeight, 2));
+
+            Assert::assertGreaterThan($before->w, $after->w);
+            Assert::assertGreaterThan($before->h, $after->h);
+            Assert::assertSame($expectedX, $after->x);
+            Assert::assertSame($expectedY, $after->y);
+            Assert::assertSame(min($imageWidth - $expectedX, $before->w + $extraWidth), $after->w);
+            Assert::assertSame(min($imageHeight - $expectedY, $before->h + $extraHeight), $after->h);
+        }
+    });
 });
 
 describe('analyze', function (): void {
