@@ -359,6 +359,38 @@ class DeepFace
         );
     }
 
+    public function stream(
+        string $db_path = '',
+        FaceRecognitionModel $model_name = FaceRecognitionModel::VGGFACE,
+        Detector $detector_backend = Detector::OPENCV,
+        DistanceMetric $distance_metric = DistanceMetric::COSINE,
+        bool $enable_face_analysis = true,
+        int|string $source = 0,
+        int $time_threshold = 5,
+        int $frame_threshold = 5,
+        bool $anti_spoofing = false,
+        ?string $output_path = null,
+        bool $debug = false,
+    ): void {
+        $process = $this->process(__DIR__.'/../scripts/stream.py');
+        $process->setIdleTimeout(null);
+        $process->setInput(json_encode([
+            'db_path' => $db_path,
+            'model_name' => $model_name,
+            'detector_backend' => $detector_backend,
+            'distance_metric' => $distance_metric,
+            'enable_face_analysis' => $enable_face_analysis,
+            'source' => $source,
+            'time_threshold' => $time_threshold,
+            'frame_threshold' => $frame_threshold,
+            'anti_spoofing' => $anti_spoofing,
+            'output_path' => $output_path,
+            'debug' => $debug,
+        ], JSON_THROW_ON_ERROR));
+
+        $process->mustRun();
+    }
+
     protected function run(string $filepath, array $data): array|bool|string
     {
         $process = $this->process($filepath);
