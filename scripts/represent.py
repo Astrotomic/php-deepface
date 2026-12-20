@@ -11,7 +11,7 @@ try:
         align = {{align}},
         expand_percentage = {{expand_percentage}},
         normalization = "{{normalization}}",
-        anti_spoofing = "{{anti_spoofing}}",
+        anti_spoofing = {{anti_spoofing}},
         max_faces = {{max_faces}},
     );
 
