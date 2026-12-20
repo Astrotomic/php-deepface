@@ -1,3 +1,0 @@
-deepface==0.0.102
-tf-keras
-torch>=2.13.0

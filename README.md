@@ -21,7 +21,7 @@ Welcome to PHP DeepFace, a powerful face recognition and facial attribute analys
 To get started, you'll need to install the [deepface](https://github.com/serengil/deepface/tree/master#installation--) Python framework. You can do this using pip:
 
 ```bash
-pip install 'deepface>=0.0.102'
+pip install 'deepface>=0.0.105'
 ```
 
 Once you've installed deepface, you can then install the PHP adapter via Composer:

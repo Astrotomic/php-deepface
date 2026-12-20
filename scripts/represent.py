@@ -1,8 +1,9 @@
-import sys;
-import json;
-from deepface import DeepFace;
+import sys
+import json
+import numpy as np
+from deepface import DeepFace
 
-{{png_data_uri}}
+from common.images import png_data_uri
 
 
 def display_face(face, normalization):
@@ -25,26 +26,13 @@ def display_face(face, normalization):
 
 
 try:
-    result = DeepFace.represent(
-        img_path = "{{img_path}}",
-        model_name = "{{model_name}}",
-        enforce_detection = {{enforce_detection}},
-        detector_backend = "{{detector_backend}}",
-        align = {{align}},
-        expand_percentage = {{expand_percentage}},
-        normalization = "{{normalization}}",
-        anti_spoofing = {{anti_spoofing}},
-        max_faces = {{max_faces}},
-        l2_normalize = {{l2_normalize}},
-        minmax_normalize = {{minmax_normalize}},
-        return_face = {{return_face}},
-    );
+    arguments = json.load(sys.stdin)
+    result = DeepFace.represent(**arguments)
 
     for item in result:
         if "face" in item:
-            item["face"] = png_data_uri(display_face(item["face"], "{{normalization}}"))
+            item["face"] = png_data_uri(display_face(item["face"], arguments["normalization"]))
 
     print(json.dumps(result, default=str))
 except ValueError as e:
     print(json.dumps({"error": str(e)}), file=sys.stderr)
-

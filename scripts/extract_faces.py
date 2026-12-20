@@ -1,27 +1,18 @@
-import sys;
-import json;
-from deepface import DeepFace;
+import sys
+import json
+from deepface import DeepFace
 
-{{png_data_uri}}
+from common.images import png_data_uri
 
 try:
-    result = DeepFace.extract_faces(
-        img_path = "{{img_path}}",
-        detector_backend = "{{detector_backend}}",
-        enforce_detection = {{enforce_detection}},
-        align = {{align}},
-        expand_percentage = {{expand_percentage}},
-        grayscale = {{grayscale}},
-        color_face = "{{color_face}}",
-        normalize_face = {{normalize_face}},
-        anti_spoofing = {{anti_spoofing}},
-    );
+    arguments = json.load(sys.stdin)
+    result = DeepFace.extract_faces(**arguments)
 
     for item in result:
         item["face"] = png_data_uri(
             item["face"],
-            normalized={{normalize_face}},
-            rgb="{{color_face}}" == "rgb",
+            normalized=arguments["normalize_face"],
+            rgb=arguments["color_face"] == "rgb",
         )
 
     print(json.dumps(result, default=str))

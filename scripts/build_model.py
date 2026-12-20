@@ -1,7 +1,7 @@
-from deepface import DeepFace;
+import json
+import sys
 
-DeepFace.build_model(
-    model_name = "{{model_name}}",
-);
+from deepface import DeepFace
 
-print("true")
+DeepFace.build_model(**json.load(sys.stdin))
+print(json.dumps(True))

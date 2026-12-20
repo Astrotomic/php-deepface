@@ -1,0 +1,2 @@
+deepface==0.0.105
+tf-keras
