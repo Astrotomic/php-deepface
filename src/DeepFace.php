@@ -268,27 +268,23 @@ class DeepFace
             ],
         );
 
-        $result = [];
-        foreach ($output['identity'] as $i => $identity) {
-            $result[] = new FindResult(
-                identity_img_path: $identity,
+        return array_map(
+            fn (array $result) => new FindResult(
+                identity_img_path: $result['identity'],
                 source_img_path: $img->getRealPath(),
                 source_facial_area: new FacialArea(
-                    x: $output['source_x'][$i],
-                    y: $output['source_y'][$i],
-                    w: $output['source_w'][$i],
-                    h: $output['source_h'][$i],
-                    left_eye: null,
-                    right_eye: null
+                    x: $result['source_x'],
+                    y: $result['source_y'],
+                    w: $result['source_w'],
+                    h: $result['source_h'],
                 ),
                 model: $model_name,
                 detector_backend: $detector_backend,
                 distance_metric: $distance_metric,
-                distance: $output["{$model_name->value}_{$distance_metric->value}"][$i],
-            );
-        }
-
-        return $result;
+                distance: $result['distance'],
+            ),
+            $output
+        );
     }
 
     /**
