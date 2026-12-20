@@ -19,7 +19,7 @@ it('version', function (): void {
     $expected->mustRun();
 
     Assert::assertSame(trim($expected->getOutput()), $version);
-    Assert::assertTrue(version_compare($version, '0.0.98', '>='));
+    Assert::assertTrue(version_compare($version, '0.0.102', '>='));
 
     $matrixVersion = getenv('DEEPFACE_VERSION');
 
@@ -193,7 +193,7 @@ describe('extractFaces', function (): void {
 });
 
 describe('find', function (): void {
-    it('returns matches for every source face', function (bool $batched): void {
+    it('returns matches for every source face', function (): void {
         $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'deepface-'.bin2hex(random_bytes(8));
         mkdir($directory);
         $gallery = $directory.DIRECTORY_SEPARATOR.'gallery';
@@ -214,7 +214,7 @@ assert cv2.imwrite(sys.argv[2], np.concatenate([image, image], axis=1))
 PYTHON, $identity, $source]);
             $process->mustRun();
 
-            $matches = $this->deepface()->find($source, $gallery, align: false, threshold: 1.0, batched: $batched);
+            $matches = $this->deepface()->find($source, $gallery, align: false, threshold: 1.0, k: 1, datastore_format: 'npz');
 
             Assert::assertCount(2, $matches);
             Assert::assertContainsOnlyInstancesOf(FindResult::class, $matches);
@@ -231,11 +231,7 @@ PYTHON, $identity, $source]);
                 Assert::assertNotNull($match->hash);
                 Assert::assertNotSame('', $match->hash);
 
-                if ($batched && version_compare($this->deepface()->version(), '0.0.98', '==')) {
-                    Assert::assertNull($match->confidence);
-                } else {
-                    Assert::assertIsFloat($match->confidence);
-                }
+                Assert::assertIsFloat($match->confidence);
 
                 $serialized = $match->jsonSerialize();
                 Assert::assertSame($match->target_facial_area->jsonSerialize(), $serialized['target_facial_area']);
@@ -244,7 +240,8 @@ PYTHON, $identity, $source]);
                 Assert::assertSame($match->hash, $serialized['hash']);
             }
 
-            Assert::assertSame([], $this->deepface()->find($source, $gallery, align: false, threshold: -1.0, batched: $batched));
+            Assert::assertSame([], $this->deepface()->find($source, $gallery, align: false, threshold: -1.0));
+            Assert::assertCount(2, $this->deepface()->find($source, $gallery, align: false, threshold: -1.0, similarity_search: true, k: 1));
         } finally {
             foreach (glob($gallery.DIRECTORY_SEPARATOR.'*') as $file) {
                 unlink($file);
@@ -257,7 +254,7 @@ PYTHON, $identity, $source]);
 
             rmdir($directory);
         }
-    })->with([false, true]);
+    });
 });
 
 describe('represent', function (): void {
