@@ -13,6 +13,8 @@ class ExtractFaceResult implements JsonSerializable
         public readonly float $confidence,
         public readonly Detector $detector_backend,
         public readonly string $face = '',
+        public readonly ?bool $is_real = null,
+        public readonly ?float $antispoof_score = null,
     ) {}
 
     public function jsonSerialize(): array
@@ -23,6 +25,8 @@ class ExtractFaceResult implements JsonSerializable
             'confidence' => $this->confidence,
             'face' => $this->face,
             'detector_backend' => $this->detector_backend->value,
+            'is_real' => $this->is_real,
+            'antispoof_score' => $this->antispoof_score,
         ];
     }
 }
