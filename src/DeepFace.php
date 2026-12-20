@@ -359,6 +359,29 @@ class DeepFace
         );
     }
 
+    public function buildIndex(
+        FaceRecognitionModel $model_name = FaceRecognitionModel::VGGFACE,
+        Detector $detector_backend = Detector::OPENCV,
+        bool $align = true,
+        bool $l2_normalize = false,
+        string $database_type = 'postgres',
+        array|string|null $connection_details = null,
+        int $max_neighbors_per_node = 32,
+    ): void {
+        $this->run(
+            filepath: __DIR__.'/../scripts/build_index.py',
+            data: [
+                'model_name' => $model_name,
+                'detector_backend' => $detector_backend,
+                'align' => $align,
+                'l2_normalize' => $l2_normalize,
+                'database_type' => $database_type,
+                'connection_details' => $connection_details,
+                'max_neighbors_per_node' => $max_neighbors_per_node,
+            ],
+        );
+    }
+
     protected function run(string $filepath, array $data): array|bool|string
     {
         $process = $this->process($filepath);
