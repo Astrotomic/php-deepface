@@ -29,9 +29,11 @@ try:
     arguments = json.load(sys.stdin)
     result = DeepFace.represent(**arguments)
 
-    for item in result:
-        if "face" in item:
-            item["face"] = png_data_uri(display_face(item["face"], arguments["normalization"]))
+    groups = result if isinstance(arguments["img_path"], list) else [result]
+    for group in groups:
+        for item in group:
+            if "face" in item:
+                item["face"] = png_data_uri(display_face(item["face"], arguments["normalization"]))
 
     print(json.dumps(result, default=str))
 except ValueError as e:
