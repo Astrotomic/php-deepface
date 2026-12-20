@@ -214,6 +214,8 @@ class DeepFace
                 confidence: $result['confidence'],
                 detector_backend: $detector_backend,
                 face: $result['face'],
+                is_real: $result['is_real'] ?? null,
+                antispoof_score: $result['antispoof_score'] ?? null,
             ),
             $output
         );
