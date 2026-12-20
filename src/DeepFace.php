@@ -213,6 +213,7 @@ class DeepFace
                 facial_area: new FacialArea(...$result['facial_area']),
                 confidence: $result['confidence'],
                 detector_backend: $detector_backend,
+                face: $result['face'],
             ),
             $output
         );
