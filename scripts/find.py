@@ -1,16 +1,8 @@
 import sys;
 import json;
-import inspect;
 from deepface import DeepFace;
 
 try:
-    parameters = inspect.signature(DeepFace.find).parameters
-    options = (
-        {"return_type": "dict" if {{batched}} else "pandas"}
-        if "return_type" in parameters
-        else {"batched": {{batched}}}
-    )
-
     result = DeepFace.find(
         img_path = "{{img_path}}",
         db_path = "{{db_path}}",
@@ -25,13 +17,15 @@ try:
         silent = {{silent}},
         refresh_database = {{refresh_database}},
         anti_spoofing = {{anti_spoofing}},
-        **options,
+        similarity_search = {{similarity_search}},
+        k = {{k}},
+        datastore_format = "{{datastore_format}}",
+        return_type = "dict",
     );
 
     matches = []
     for group in result:
-        rows = group.to_dict(orient="records") if hasattr(group, "to_dict") else group
-        for row in rows:
+        for row in group:
             matches.append({
                 "identity": str(row["identity"]),
                 "source_x": int(row["source_x"]),
@@ -44,7 +38,7 @@ try:
                 "target_w": int(row["target_w"]),
                 "target_h": int(row["target_h"]),
                 "threshold": float(row["threshold"]),
-                "confidence": float(row["confidence"]) if row.get("confidence") is not None else None,
+                "confidence": float(row["confidence"]),
                 "hash": str(row["hash"]),
             })
 
