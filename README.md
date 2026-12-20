@@ -21,7 +21,7 @@ Welcome to PHP DeepFace, a powerful face recognition and facial attribute analys
 To get started, you'll need to install the [deepface](https://github.com/serengil/deepface/tree/master#installation--) Python framework. You can do this using pip:
 
 ```bash
-pip install deepface
+pip install 'deepface>=0.0.102'
 ```
 
 Once you've installed deepface, you can then install the PHP adapter via Composer:
@@ -81,7 +81,7 @@ $deepface->verify(
 
 ### Face Recognition
 
-Find identities in a database by applying verification multiple times:
+Find identities in a database by applying verification multiple times. DeepFace 0.0.102 or newer is required. The former `batched` argument is no longer supported; results are always returned as `FindResult[]`. Use `similarity_search: true` for nearest matches regardless of threshold, `k` to limit matches per source face, and `datastore_format` (`npz`, `feather`, or `parquet`) to select the datastore format. Feather and Parquet require Python's optional `pyarrow` dependency:
 
 ```php
 $deepface->find(
