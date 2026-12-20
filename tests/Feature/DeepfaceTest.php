@@ -3,6 +3,7 @@
 use Astrotomic\DeepFace\Data\AnalyzeResult;
 use Astrotomic\DeepFace\Data\ExtractFaceResult;
 use Astrotomic\DeepFace\Data\RepresentResult;
+use Astrotomic\DeepFace\Enums\ColorFace;
 use Astrotomic\DeepFace\Enums\Emotion;
 use Astrotomic\DeepFace\Enums\Gender;
 use Astrotomic\DeepFace\Enums\Race;
@@ -129,6 +130,37 @@ describe('extractFaces', function (): void {
         Assert::assertSame(768, $result->facial_area->w);
         Assert::assertSame(768, $result->facial_area->h);
     });
+
+    it('returns a lossless PNG data URI', function (ColorFace $color, bool $normalize, bool $grayscale): void {
+        $img = $this->image('img1.jpg');
+        $result = $this->deepface()->extractFaces(
+            $img,
+            align: false,
+            grayscale: $grayscale,
+            color_face: $color,
+            normalize_face: $normalize,
+        )[0];
+
+        $prefix = 'data:image/png;base64,';
+        Assert::assertStringStartsWith($prefix, $result->face);
+        $binary = base64_decode(substr($result->face, strlen($prefix)), strict: true);
+        Assert::assertIsString($binary);
+        Assert::assertStringStartsWith("\x89PNG\r\n\x1a\n", $binary);
+        Assert::assertSame($result->face, $result->jsonSerialize()['face']);
+
+        $info = getimagesizefromstring($binary);
+        Assert::assertIsArray($info);
+        Assert::assertSame(IMAGETYPE_PNG, $info[2]);
+        Assert::assertGreaterThan(0, $info[0]);
+        Assert::assertGreaterThan(0, $info[1]);
+        Assert::assertSame(8, ord($binary[24]));
+        Assert::assertSame($grayscale || $color === ColorFace::GRAY ? 0 : 2, ord($binary[25]));
+    })->with([
+        'normalized RGB' => [ColorFace::RGB, true, false],
+        'unnormalized BGR' => [ColorFace::BGR, false, false],
+        'normalized gray' => [ColorFace::GRAY, true, false],
+        'legacy grayscale' => [ColorFace::RGB, false, true],
+    ]);
 });
 
 describe('represent', function (): void {
