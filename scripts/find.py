@@ -39,6 +39,13 @@ try:
                 "source_w": int(row["source_w"]),
                 "source_h": int(row["source_h"]),
                 "distance": float(row["distance"]),
+                "target_x": int(row["target_x"]),
+                "target_y": int(row["target_y"]),
+                "target_w": int(row["target_w"]),
+                "target_h": int(row["target_h"]),
+                "threshold": float(row["threshold"]),
+                "confidence": float(row["confidence"]) if row.get("confidence") is not None else None,
+                "hash": str(row["hash"]),
             })
 
     print(json.dumps(matches))
