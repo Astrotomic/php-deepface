@@ -81,7 +81,7 @@ $deepface->verify(
 
 ### Face Recognition
 
-Find identities in a database by applying verification multiple times. DeepFace 0.0.102 or newer is required. The former `batched` argument is no longer supported; results are always returned as `FindResult[]`. Use `similarity_search: true` for nearest matches regardless of threshold, `k` to limit matches per source face, and `datastore_format` (`npz`, `feather`, or `parquet`) to select the datastore format. Feather and Parquet require Python's optional `pyarrow` dependency:
+Find identities in a database by applying verification multiple times:
 
 ```php
 $deepface->find(
