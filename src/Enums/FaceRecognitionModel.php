@@ -13,4 +13,6 @@ enum FaceRecognitionModel: string
     case ARCFACE = 'ArcFace';
     case DLIB = 'Dlib';
     case SFACE = 'SFace';
+    case GHOSTFACENET = 'GhostFaceNet';
+    case BUFFALO_L = 'Buffalo_L';
 }
