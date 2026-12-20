@@ -26,11 +26,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: '.github/requirements/${{ matrix.deepface }}.txt'
       - run: python -m pip install --upgrade pip
-      - if: matrix.deepface != 'latest'
-        run: pip install "deepface==${{ matrix.deepface }}" tf-keras
-      - if: matrix.deepface == 'latest'
-        run: pip install --upgrade deepface tf-keras
+      - run: pip install --upgrade -r ".github/requirements/${{ matrix.deepface }}.txt"
       - run: pip show deepface
       - run: composer update --no-interaction --no-scripts
       - run: vendor/bin/pest
