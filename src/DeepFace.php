@@ -114,10 +114,11 @@ class DeepFace
     }
 
     /**
-     * @return AnalyzeResult[]
+     * @param  string|string[]  $img_path
+     * @return AnalyzeResult[]|AnalyzeResult[][]
      */
     public function analyze(
-        string $img_path,
+        string|array $img_path,
         array $actions = [AnalyzeAction::EMOTION, AnalyzeAction::AGE, AnalyzeAction::RACE, AnalyzeAction::GENDER],
         bool $enforce_detection = true,
         Detector $detector_backend = Detector::OPENCV,
@@ -126,10 +127,19 @@ class DeepFace
         bool $silent = false,
         bool $anti_spoofing = false,
     ): array {
-        $img = new SplFileInfo($img_path);
+        $batch = is_array($img_path);
+        $paths = array_map(static function (string $path): string {
+            $file = new SplFileInfo($path);
 
-        if (! $img->isFile()) {
-            throw new InvalidArgumentException("The path [{$img_path}] for image is not a file.");
+            if (! $file->isFile()) {
+                throw new InvalidArgumentException("The path [{$path}] for image is not a file.");
+            }
+
+            return $file->getRealPath();
+        }, $batch ? array_values($img_path) : [$img_path]);
+
+        if ($paths === []) {
+            return [];
         }
 
         $actions = array_map(
@@ -144,7 +154,7 @@ class DeepFace
         $output = $this->run(
             filepath: __DIR__.'/../scripts/analyze.py',
             data: [
-                'img_path' => $img->getRealPath(),
+                'img_path' => $batch ? $paths : $paths[0],
                 'actions' => array_values($actions),
                 'enforce_detection' => $enforce_detection,
                 'anti_spoofing' => $anti_spoofing,
@@ -155,9 +165,9 @@ class DeepFace
             ],
         );
 
-        return array_map(
+        $map = fn (array $results, string $path): array => array_map(
             fn (array $result) => new AnalyzeResult(
-                img_path: $img->getRealPath(),
+                img_path: $path,
                 detector_backend: $detector_backend,
                 facial_area: new FacialArea(...$result['region']),
                 emotion: $result['emotion'] ?? null,
@@ -169,8 +179,10 @@ class DeepFace
                 dominant_race: isset($result['dominant_race']) ? Race::from($result['dominant_race']) : null,
                 face_confidence: $result['face_confidence'] ?? null,
             ),
-            $output
+            $results
         );
+
+        return $batch ? array_map($map, $output, $paths) : $map($output, $paths[0]);
     }
 
     /**
