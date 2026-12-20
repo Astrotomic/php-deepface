@@ -240,7 +240,9 @@ class DeepFace
         bool $silent = false,
         bool $refresh_database = true,
         bool $anti_spoofing = false,
-        bool $batched = false,
+        bool $similarity_search = false,
+        ?int $k = null,
+        string $datastore_format = 'npz',
     ): array {
         $img = new SplFileInfo($img_path);
         $db = new SplFileInfo($db_path);
@@ -269,7 +271,9 @@ class DeepFace
                 '{{expand_percentage}}' => $expand_percentage,
                 '{{threshold}}' => $threshold,
                 '{{refresh_database}}' => $refresh_database,
-                '{{batched}}' => $batched,
+                '{{similarity_search}}' => $similarity_search,
+                '{{k}}' => $k,
+                '{{datastore_format}}' => $datastore_format,
             ],
         );
 
