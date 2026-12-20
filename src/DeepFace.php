@@ -63,8 +63,8 @@ class DeepFace
     }
 
     public function verify(
-        string $img1_path,
-        string $img2_path,
+        string|array $img1_path,
+        string|array $img2_path,
         FaceRecognitionModel $model_name = FaceRecognitionModel::VGGFACE,
         Detector $detector_backend = Detector::OPENCV,
         DistanceMetric $distance_metric = DistanceMetric::COSINE,
@@ -76,21 +76,32 @@ class DeepFace
         ?float $threshold = null,
         bool $anti_spoofing = false,
     ): VerifyResult {
-        $img1 = new SplFileInfo($img1_path);
-        $img2 = new SplFileInfo($img2_path);
+        $resolve = static function (string|array $image): string|array {
+            if (is_array($image)) {
+                if (! array_is_list($image) || $image === [] || array_filter($image, fn (mixed $value): bool => ! is_float($value) && ! is_int($value))) {
+                    throw new InvalidArgumentException('An embedding must be a non-empty list of numbers.');
+                }
 
-        if (! $img1->isFile()) {
-            throw new InvalidArgumentException("The path [{$img1_path}] for image#1 is not a file.");
-        }
-        if (! $img2->isFile()) {
-            throw new InvalidArgumentException("The path [{$img2_path}] for image#2 is not a file.");
-        }
+                return $image;
+            }
+
+            $file = new SplFileInfo($image);
+
+            if (! $file->isFile()) {
+                throw new InvalidArgumentException("The path [{$image}] for image is not a file.");
+            }
+
+            return $file->getRealPath();
+        };
+
+        $img1 = $resolve($img1_path);
+        $img2 = $resolve($img2_path);
 
         $output = $this->run(
             filepath: __DIR__.'/../scripts/verify.py',
             data: [
-                'img1_path' => $img1->getRealPath(),
-                'img2_path' => $img2->getRealPath(),
+                'img1_path' => $img1,
+                'img2_path' => $img2,
                 'enforce_detection' => $enforce_detection,
                 'anti_spoofing' => $anti_spoofing,
                 'align' => $align,
@@ -111,10 +122,10 @@ class DeepFace
             model: FaceRecognitionModel::from($output['model']),
             detector_backend: Detector::from($output['detector_backend']),
             distance_metric: DistanceMetric::from($output['similarity_metric']),
-            img1_path: $img1->getRealPath(),
-            img1_facial_area: new FacialArea(...$output['facial_areas']['img1']),
-            img2_path: $img2->getRealPath(),
-            img2_facial_area: new FacialArea(...$output['facial_areas']['img2']),
+            img1_path: is_string($img1) ? $img1 : null,
+            img1_facial_area: is_string($img1) ? new FacialArea(...$output['facial_areas']['img1']) : null,
+            img2_path: is_string($img2) ? $img2 : null,
+            img2_facial_area: is_string($img2) ? new FacialArea(...$output['facial_areas']['img2']) : null,
             time: $output['time'],
             confidence: $output['confidence'] ?? null,
         );
