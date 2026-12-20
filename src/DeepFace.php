@@ -167,6 +167,7 @@ class DeepFace
                 dominant_gender: isset($result['dominant_gender']) ? Gender::from($result['dominant_gender']) : null,
                 race: $result['race'] ?? null,
                 dominant_race: isset($result['dominant_race']) ? Race::from($result['dominant_race']) : null,
+                face_confidence: $result['face_confidence'] ?? null,
             ),
             $output
         );
