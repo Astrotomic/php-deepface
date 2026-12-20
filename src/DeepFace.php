@@ -110,6 +110,7 @@ class DeepFace
             img2_path: $img2->getRealPath(),
             img2_facial_area: new FacialArea(...$output['facial_areas']['img2']),
             time: $output['time'],
+            confidence: $output['confidence'] ?? null,
         );
     }
 
