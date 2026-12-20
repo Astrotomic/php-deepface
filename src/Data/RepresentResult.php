@@ -14,6 +14,8 @@ class RepresentResult implements JsonSerializable
         public readonly FacialArea $facial_area,
         public readonly FaceRecognitionModel $model,
         public readonly Detector $detector_backend,
+        public readonly ?float $face_confidence = null,
+        public readonly ?string $face = null,
     ) {}
 
     public function jsonSerialize(): array
@@ -24,6 +26,8 @@ class RepresentResult implements JsonSerializable
             'facial_area' => $this->facial_area->jsonSerialize(),
             'model' => $this->model->value,
             'detector_backend' => $this->detector_backend->value,
+            'face_confidence' => $this->face_confidence,
+            'face' => $this->face,
         ];
     }
 }
