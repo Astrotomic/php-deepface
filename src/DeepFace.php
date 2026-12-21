@@ -312,10 +312,11 @@ class DeepFace
     }
 
     /**
-     * @return RepresentResult[]
+     * @param  string|string[]  $img_path
+     * @return RepresentResult[]|RepresentResult[][]
      */
     public function represent(
-        string $img_path,
+        string|array $img_path,
         FaceRecognitionModel $model_name = FaceRecognitionModel::VGGFACE,
         bool $enforce_detection = true,
         Detector $detector_backend = Detector::OPENCV,
@@ -328,16 +329,25 @@ class DeepFace
         bool $minmax_normalize = false,
         bool $return_face = false,
     ): array {
-        $img = new SplFileInfo($img_path);
+        $batch = is_array($img_path);
+        $paths = array_map(static function (string $path): string {
+            $file = new SplFileInfo($path);
 
-        if (! $img->isFile()) {
-            throw new InvalidArgumentException("The path [{$img_path}] for image is not a file.");
+            if (! $file->isFile()) {
+                throw new InvalidArgumentException("The path [{$path}] for image is not a file.");
+            }
+
+            return $file->getRealPath();
+        }, $batch ? array_values($img_path) : [$img_path]);
+
+        if ($paths === []) {
+            return [];
         }
 
         $output = $this->run(
             filepath: __DIR__.'/../scripts/represent.py',
             data: [
-                'img_path' => $img->getRealPath(),
+                'img_path' => $batch ? $paths : $paths[0],
                 'model_name' => $model_name,
                 'enforce_detection' => $enforce_detection,
                 'anti_spoofing' => $anti_spoofing,
@@ -352,9 +362,9 @@ class DeepFace
             ],
         );
 
-        return array_map(
+        $map = fn (array $results, string $path): array => array_map(
             fn (array $result) => new RepresentResult(
-                img_path: $img->getRealPath(),
+                img_path: $path,
                 embedding: $result['embedding'],
                 facial_area: new FacialArea(...$result['facial_area']),
                 model: $model_name,
@@ -362,8 +372,10 @@ class DeepFace
                 face_confidence: $result['face_confidence'] ?? null,
                 face: $result['face'] ?? null,
             ),
-            $output
+            $results
         );
+
+        return $batch ? array_map($map, $output, $paths) : $map($output, $paths[0]);
     }
 
     public function search(
