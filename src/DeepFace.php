@@ -181,10 +181,11 @@ class DeepFace
     }
 
     /**
-     * @return ExtractFaceResult[]
+     * @param  string|string[]  $img_path
+     * @return ExtractFaceResult[]|ExtractFaceResult[][]
      */
     public function extractFaces(
-        string $img_path,
+        string|array $img_path,
         Detector $detector_backend = Detector::OPENCV,
         bool $enforce_detection = true,
         bool $align = true,
@@ -194,16 +195,25 @@ class DeepFace
         bool $normalize_face = true,
         bool $anti_spoofing = false,
     ): array {
-        $img = new SplFileInfo($img_path);
+        $batch = is_array($img_path);
+        $paths = array_map(static function (string $path): string {
+            $file = new SplFileInfo($path);
 
-        if (! $img->isFile()) {
-            throw new InvalidArgumentException("The path [{$img_path}] for image is not a file.");
+            if (! $file->isFile()) {
+                throw new InvalidArgumentException("The path [{$path}] for image is not a file.");
+            }
+
+            return $file->getRealPath();
+        }, $batch ? array_values($img_path) : [$img_path]);
+
+        if ($paths === []) {
+            return [];
         }
 
         $output = $this->run(
             filepath: __DIR__.'/../scripts/extract_faces.py',
             data: [
-                'img_path' => $img->getRealPath(),
+                'img_path' => $batch ? $paths : $paths[0],
                 'enforce_detection' => $enforce_detection,
                 'anti_spoofing' => $anti_spoofing,
                 'detector_backend' => $detector_backend,
@@ -215,9 +225,9 @@ class DeepFace
             ],
         );
 
-        return array_map(
+        $map = fn (array $results, string $path): array => array_map(
             fn (array $result) => new ExtractFaceResult(
-                img_path: $img->getRealPath(),
+                img_path: $path,
                 facial_area: new FacialArea(...$result['facial_area']),
                 confidence: $result['confidence'],
                 detector_backend: $detector_backend,
@@ -225,8 +235,10 @@ class DeepFace
                 is_real: $result['is_real'] ?? null,
                 antispoof_score: $result['antispoof_score'] ?? null,
             ),
-            $output
+            $results
         );
+
+        return $batch ? array_map($map, $output, $paths) : $map($output, $paths[0]);
     }
 
     /**

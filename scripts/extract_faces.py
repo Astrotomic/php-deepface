@@ -8,12 +8,14 @@ try:
     arguments = json.load(sys.stdin)
     result = DeepFace.extract_faces(**arguments)
 
-    for item in result:
-        item["face"] = png_data_uri(
-            item["face"],
-            normalized=arguments["normalize_face"],
-            rgb=arguments["color_face"] == "rgb",
-        )
+    groups = result if isinstance(arguments["img_path"], list) else [result]
+    for group in groups:
+        for item in group:
+            item["face"] = png_data_uri(
+                item["face"],
+                normalized=arguments["normalize_face"],
+                rgb=arguments["color_face"] == "rgb",
+            )
 
     print(json.dumps(result, default=str))
 except ValueError as e:
